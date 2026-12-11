@@ -1,105 +1,131 @@
-# Report Template — Amazon CloudFront Operational Review
+# CloudFront Operational Review — <distribution-id>
 
-Use this structure for the report artifact produced in Step 6. Fill every `<placeholder>`,
-drop sections marked "skip when", and keep the order fixed so recurring runs diff cleanly.
+<!-- File: cloudfront-review-<distribution-id>-<YYYY-MM-DD>.md. Every section below is required, in this order. A section with nothing to report says "None" or "not applicable — <reason>". -->
 
-Artifact naming: `cloudfront-review-<distribution-or-account>-<YYYY-MM-DD>.md`
-Examples: `cloudfront-review-E1A2B3C4D5E6F7-2026-10-20.md` (single distribution),
-`cloudfront-review-123456789012-2026-10-20.md` (account)
-
-## Report Header
-
-```
-# Amazon CloudFront Operational Review — <distribution or account>
-Date: <YYYY-MM-DD> | Metric window: <start> to <end> (us-east-1, Region=Global)
-Pillars reviewed: <list>
-Distributions: <n> discovered | <n> Pass 2 (deep-dive) | <n> Pass 1 only
-Pass 2 selection rule: <all (<10 distributions) | 10 worst-ranked + user-named>
-```
-
-Place any "⚠️ reference could not be loaded" notices immediately below the header.
+Account: <account-id> | Service: Amazon CloudFront (global) | Date: <YYYY-MM-DD>
+Domain: <d***.cloudfront.net> | Aliases: <CNAMEs> | Status: <Deployed/InProgress> | Enabled: <yes/no>
+Price Class: <PriceClass_*> | HTTP: <http2and3> | WAF: <yes/no>
+Scope: <single distribution, user-named / scoped request: pillars …> | Environment: <tag evidence or "not tagged">
 
 ## Executive Summary
 
-- Overall: ✅ HEALTHY / ⚠️ WARNINGS / ❌ CRITICAL
-- Readiness score per pillar, with the count of excluded (Inspect / N/A / not evaluated) checks
-- Finding counts by severity
-- Distributions exposing plaintext HTTP (SEC-01/02/03): <list>
-- Top 3 CRITICAL/HIGH items
+- Overall: ✅ Healthy (no Critical, High, or Medium) / ⚠️ Needs attention (worst is High or Medium) / ❌ Action required (any Critical)
+- Finding counts by severity: CRITICAL <n> · HIGH <n> · MEDIUM <n> · LOW <n> · INFO <n> · INSPECT <n> · UNKNOWN <n>
+- Top 3 critical/high items: <list>
 
-## Change Since Last Review (recurring runs only — see Step 7)
+## Configuration Snapshot
 
-New / Resolved / Persistent, with new or persistent CRITICAL/HIGH called out. Write
-"baseline review — no prior run to compare" when there is no prior report.
-
-## Distribution Inventory
-
-| Distribution | Aliases | Profile | Origins (class) | WAF | Viewer policy | Min TLS | Cert expiry | Logging | Add'l metrics | Pass |
-|---|---|---|---|---|---|---|---|---|---|---|
-
-- Profile: static / dynamic. Origin class per Step 2 (S3, S3 website, MRAP, Lambda URL, media, VPC, custom).
-- Pass: 1 or 2.
-- List staging (continuous deployment) distributions with their primary.
-
-## Account-Level Rollup (skip for a single distribution)
-
-| Issue class | Distributions affected | Of total |
-|---|---|---|
-| Viewer HTTP allowed | | |
-| Origin HTTP / weak origin TLS | | |
-| Security policy below TLSv1.2_2021 | | |
-| No WAF (dynamic) | | |
-| Legacy OAI | | |
-| S3 origin with no access restriction | | |
-| No access logging | | |
-| No 5xx alarm | | |
-
-Report an issue affecting 60 % or more of the distributions as a systemic item.
+| Item | Value |
+|------|-------|
+| Origins | domain(s), type (S3 / custom / VPC), OAC or OAI, protocol policy, timeouts, custom header names (never values) |
+| Origin groups | members, failover status codes, allowed/cached methods of behaviors that use them |
+| Cache behaviors | count, viewer protocol policy, cache policy, compression |
+| Security | WAF web ACL (rule names only), TLS min version, viewer protocol, cert (ACM / default), FLE |
+| Access control | signed URLs/cookies (key groups), geo restriction |
+| Edge compute | CloudFront Functions, Lambda@Edge associations |
+| Delivery | price class, HTTP version, IPv6, Origin Shield |
+| Observability | legacy standard logging, standard logging v2 (destination type), real-time logs (Kinesis), monitoring subscription, alarms (metric / metric-math / composite) |
 
 ## Findings by Pillar
 
-For each of Security, Reliability, Performance Efficiency, Operational Excellence, and Cost
-Optimization:
+All five pillar subsections are required, in this order, even with no findings: Security,
+Reliability, Performance, Cost Optimization, Operational Excellence. Each starts with
+"Checks evaluated: <check IDs>". Performance always covers PERF-01…PERF-10 (cache hit ratio,
+compression, HTTP version, Origin Shield, origin latency, cache key). Labels come only from
+`references/findings-severity-catalog.md`: CRITICAL, HIGH, MEDIUM, LOW, INFO, INSPECT, UNKNOWN.
 
-| # | Check ID | Distribution / behavior / origin | Finding | Severity | Current | Recommendation |
+### Security
+
+| # | Issue | Severity | Current State (API field = value) | Recommendation | Learn more | Ref |
 |---|---|---|---|---|---|---|
+| | | | | | | |
 
-- Show a pillar with no findings as "No findings — ✅".
-- Behavior findings name the path pattern (`Default (*)` for the default behavior).
-- Inspect items appear here with 🔎, state what to confirm, and carry no Pass or Fail.
+### Reliability
 
-## Metrics Summary (Pass 2 distributions)
+(same table)
 
-| Distribution | Requests (7d) | 4xx % | 5xx % | Cache hit % | Origin latency p90 | Worst hour | Status |
+### Performance
+
+(same table)
+
+### Cost Optimization
+
+(same table)
+
+### Operational Excellence
+
+(same table)
+
+## Manual Inspection Recommended
+
+| Issue | What the API shows | What to inspect, and how | Ref |
+|---|---|---|---|
+| | | | |
+
+## CloudWatch Metrics (7-Day)
+
+| Metric | Stat | 7-Day Value | Status | Finding |
+|--------|------|-------------|--------|---------|
+|        |      |             |        |         |
+
+## Log Analysis (<window>)
+
+Source: <log group, window, Logs Insights> or "not queried — <reason>" (all rows UNKNOWN)
+
+| Pattern / status | Occurrences or rate | Severity | Finding |
+|------------------|---------------------|----------|---------|
+|                  |                     |          |         |
+
+When 5xx is present, include the breakdown by `x-edge-detailed-result-type` (timeout:
+`OriginCommError`/`OriginReadError`; refused: `OriginConnectError`; DNS: `OriginDnsError`) and
+any CloudFront-generated 503s (`CapacityExceeded`, `LimitExceeded`).
+
+## Configuration Change / Event Notes
+
+`LastModifiedTime` and any CloudTrail-visible `UpdateDistribution` / WAF / ACM changes (or a note that CloudTrail was out of scope).
+
+## Cost Summary
+
+- Pricing model: pay-as-you-go, or flat-rate plan `<tier>` (from `pricingplanmanager.ListSubscriptions`)
+- Account-level CloudFront cost, latest full month, with the top usage types (Cost Explorer)
+- This distribution's usage drivers: 7-day BytesDownloaded, Requests, price class, cache hit
+  ratio (CloudWatch, log-derived approx., or UNKNOWN)
+- Per-distribution cost: only if resource-level billing data was available — cite the source
+  (`GetCostAndUsageWithResources` or the usage report's `Resource` column); otherwise state
+  "not available without resource-level billing data". Never split account cost proportionally.
+- Top 3 cost-optimization opportunities (linked to findings; none priced per GB or per request
+  for a flat-rate distribution)
+
+## Limitations and Unknowns
+
+| Check | API attempted | Error / reason | Status |
+|-------|---------------|----------------|--------|
+|       |               |                | UNKNOWN — manual verification required |
+
+## Priority Matrix
+
+| # | Issue | Severity | Pillar | Effort | Impact | Learn more | Ref |
 |---|---|---|---|---|---|---|---|
+| | | | | | | | |
 
-Write "n/a — additional metrics off" in the opt-in columns when the subscription is disabled.
+## Next Steps
 
-## Cost Opportunities (skip when the cost pillar is out of scope)
+- Immediate (CRITICAL — 24–48 hours; HIGH — 1 week): <list>
+- Short-term (MEDIUM — 30 days): <list>
+- When convenient (LOW): <list>
+- Inspect manually (INSPECT): <list>
+- Verify manually (UNKNOWN): <list>
+- Follow-up options: <closing line; no question>
 
-| Opportunity | Check ID | Signal | Est. impact | Source |
-|---|---|---|---|---|
+## Appendix — Reference Links
 
-Compression impact is a range ($0 to about 70 % of data-transfer-out cost). Label Cost
-Explorer figures "from Cost Explorer, unblended". If Cost Explorer was unavailable, say so.
-
-## Visibility Limits
-
-Every check marked "not evaluated" or 🔎 Inspect, with the reason. Always include:
-- Origin security groups and bucket policies are not read. Origin lockdown findings are
-  Inspect items.
-- WAF rules are counted by type, not evaluated for correctness.
-- Edge function code is not read.
-- Additional-metrics checks are skipped for distributions without the subscription.
-- Distributions that received Pass 1 only.
-
-## Prioritized Recommendations
-
-| Priority | Check ID | Distribution(s) | Current → Risk → Fix | Documentation |
-|---|---|---|---|---|
-
-Order by severity, then by distributions affected. No effort or time estimates.
-
-## References
-
-Link each AWS documentation page cited above.
+- [Amazon CloudFront Developer Guide](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html)
+- [Security in CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/security.html)
+- [Restricting access to an S3 origin with OAC](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html)
+- [Origin failover](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/high_availability_origin_failover.html)
+- [Using Origin Shield](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html)
+- [Managed cache policies](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-managed-cache-policies.html)
+- [Monitoring CloudFront with CloudWatch](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/monitoring-using-cloudwatch.html)
+- [CloudFront pricing / price classes](https://aws.amazon.com/cloudfront/pricing/)
+- [AWS WAF with CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-web-awswaf.html)
+- [Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)

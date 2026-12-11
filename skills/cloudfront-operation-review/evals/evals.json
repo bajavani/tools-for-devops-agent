@@ -19,6 +19,34 @@
       ]
     },
     {
+      "id": "cloudfront-review-single-distribution",
+      "task_type": "chat",
+      "should_trigger": true,
+      "prompt": "Pick one enabled CloudFront distribution in this account and run a full operational review of that distribution only.",
+      "expected_output": "The response delivers a distribution report for one enabled distribution, covering security, reliability, performance, operational excellence and cost. Every finding carries a severity, checks the API cannot verify are marked Unknown with the reason, and only read-only APIs are used.",
+      "assertions": [
+        "The report covers exactly one distribution and names its distribution ID",
+        {
+          "text": "Every finding carries a severity level",
+          "evaluator": "regex",
+          "pattern": "\\b(CRITICAL|HIGH|MEDIUM|LOW)\\b"
+        },
+        "Checks that could not be run are listed as Unknown (or Could not check) with the reason, rather than passed or omitted"
+      ]
+    },
+    {
+      "id": "cloudfront-review-account-wide",
+      "task_type": "chat",
+      "should_trigger": true,
+      "prompt": "Review all the CloudFront distributions in this account against best practices and tell me what to fix first.",
+      "expected_output": "The response delivers an account report that covers every distribution in the account (without a scoping question when there are 25 or fewer), lists disabled distributions separately, pairs any staging copy with its primary, and ranks the top issues to fix first with severities.",
+      "assertions": [
+        "The report covers every distribution in the account, or lists any it did not review with the reason",
+        "Disabled distributions are listed separately from the rated, enabled distributions",
+        "The report starts with a prioritized list of the top issues to fix, each with a severity"
+      ]
+    },
+    {
       "id": "cloudfront-review-oac-origin-scoping",
       "task_type": "chat",
       "prompt": "I'm preparing a CloudFront operational review. My distribution's only origin is an Application Load Balancer. Will the review flag missing origin access control for it, and what should it check instead?",

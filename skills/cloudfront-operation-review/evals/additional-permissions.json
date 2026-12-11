@@ -1,0 +1,9 @@
+[
+  {
+    "actions": [
+      "cloudfront:GetVpcOrigin",
+      "s3:GetBucketPolicyStatus",
+      "s3:GetAccountPublicAccessBlock"
+    ]
+  }
+]
